@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soccer Vibe Changer</title>
+    <style>
+        /* General Body and Layout Styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            transition: background-color 0.5s ease; /* Smooth background transition */
+            background-color: #333; /* Default background */
+            color: white;
+            overflow: hidden; /* Hide overflowing confetti */
+            position: relative; /* Context for absolute confetti */
+        }
+
+        /* Inspiring Text Styling */
+        #quote-text {
+            font-size: 3em; /* Large text */
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 10px;
+            max-width: 90%;
+            transition: opacity 0.3s ease; /* Smooth text update transition */
+        }
+
+        /* Modern Button Styling */
+        #vibe-button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #fff;
+            background-color: #e67e22; /* A warm soccer-related color */
+            border: none;
+            border-radius: 50px; /* Rounded pill shape */
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); /* Subtle lift */
+            transition: background-color 0.3s, transform 0.1s, box-shadow 0.3s;
+        }
+
+        #vibe-button:hover {
+            background-color: #d35400; /* Darker on hover */
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        #vibe-button:active {
+            transform: translateY(2px); /* Press-down effect */
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Confetti Styling (The "glitter" and "confetti") */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: red; /* Default confetti color */
+            top: 0; /* Start at the very top of the viewport */
+            opacity: 0;
+            pointer-events: none; /* Make sure it doesn't block interaction */
+            /* Added rotation for glitter effect */
+            transform: rotate(0deg); 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quote-text">Click the button to change the vibe!</div>
+
+    <button id="vibe-button">Change the Vibe</button>
+
+    <script>
+        // Array of inspiring soccer phrases
+        const soccerQuotes = [
+            "The ball is round, the game lasts ninety minutes, and everything else is just theory. - Sepp Herberger",
+            "Play for the name on the front of the jersey, and they'll remember the name on the back. - Unknown",
+            "Success is no accident. It is hard work, perseverance, learning, studying, sacrifice and most of all, love of what you are doing or learning to do. - Pelé",
+            "I learned all about life with a ball at my feet. - Ronaldinho",
+            "The more difficult the victory, the greater the happiness in winning. - Pelé",
+            "Keep the faith, the change up is coming. - Megan Rapinoe",
+            "Football is a simple game, complicated by those who watch it. - Bill Shankly",
+            "The day you think there are no improvements to be made is a sad one for any player. - Lionel Messi",
+            "A goal without a plan is just a wish. - Unknown",
+            "Talent without working hard is nothing. - Cristiano Ronaldo"
+        ];
+        
+        // Variables to keep track of state
+        let lastQuoteIndex = -1;
+        const button = document.getElementById('vibe-button');
+        const quoteDisplay = document.getElementById('quote-text');
+        const body = document.body;
+
+        /**
+         * Generates a random hexadecimal color string.
+         * @returns {string} A string like '#a3b1c2'.
+         */
+        function getRandomColor() {
+            const letters = '0123456789ABCDEF';
+            let color = '#';
+            for (let i = 0; i < 6; i++) {
+                color += letters[Math.floor(Math.random() * 16)];
+            }
+            return color;
+        }
+
+        /**
+         * Selects a random quote that is different from the last one used.
+         * @returns {string} The selected soccer quote.
+         */
+        function getRandomQuote() {
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * soccerQuotes.length);
+            } while (newIndex === lastQuoteIndex && soccerQuotes.length > 1); 
+            
+            lastQuoteIndex = newIndex;
+            return soccerQuotes[newIndex];
+        }
+
+        /**
+         * Creates and animates a confetti/glitter piece, starting from the top.
+         */
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti');
+            
+            // Random size for the confetti/glitter
+            const size = Math.random() * 8 + 5; 
+            confetti.style.width = `${size}px`;
+            confetti.style.height = `${size}px`;
+
+            // Random color for confetti
+            confetti.style.backgroundColor = getRandomColor();
+
+            // *** ADJUSTMENT: Start position (X) is random across the whole screen width (0 to innerWidth) ***
+            const startX = Math.random() * window.innerWidth;
+            confetti.style.left = `${startX}px`;
+            // Y position is set to '0' by the CSS class 'confetti'
+
+            // Random shape for variety (some squares, some circles/glitter)
+            if (Math.random() < 0.5) {
+                 confetti.style.borderRadius = '50%'; // Glitter/Circle shape
+            }
+
+            body.appendChild(confetti);
+
+            // Confetti animation
+            const duration = Math.random() * 2 + 1.5; // 1.5 to 3.5 seconds
+            const fallDistance = window.innerHeight * 1.2; // Fall past the viewport
+            const horizontalTravel = (Math.random() - 0.5) * 300; // Small horizontal drift
+
+            confetti.style.transition = `transform ${duration}s ease-in, opacity ${duration * 0.5}s linear`;
+            confetti.style.opacity = 1;
+            
+            // Wait a moment then apply the animation (start the fall)
+            setTimeout(() => {
+                // Confetti now falls straight down and drifts slightly
+                confetti.style.transform = `translate(${horizontalTravel}px, ${fallDistance}px) rotate(${Math.random() * 1080}deg)`;
+                confetti.style.opacity = 0; 
+            }, 10);
+
+            // Clean up the element after the animation finishes
+            setTimeout(() => {
+                confetti.remove();
+            }, duration * 1000 + 50);
+        }
+
+        /**
+         * Triggers a burst of confetti from the top of the screen.
+         */
+        function launchConfettiFromTop() {
+            // Launch multiple confetti pieces
+            const confettiCount = 60; 
+            for (let i = 0; i < confettiCount; i++) {
+                // Use a slight delay to make them appear to rain down
+                const delay = Math.random() * 400; // 0 to 400ms delay
+                setTimeout(createConfetti, delay);
+            }
+        }
+
+        /**
+         * The main function executed when the button is clicked.
+         */
+        function changeVibe() {
+            // 1. Change Background Color
+            body.style.backgroundColor = getRandomColor();
+
+            // 2. Update Inspiring Soccer Phrase (with a fade effect)
+            quoteDisplay.style.opacity = 0; // Start fade out
+            setTimeout(() => {
+                quoteDisplay.textContent = getRandomQuote();
+                quoteDisplay.style.opacity = 1; // Fade back in
+            }, 300); 
+
+            // 3. Add Confetti/Glitter Effect from the top of the screen
+            launchConfettiFromTop();
+        }
+
+        // Attach the event listener to the button
+        button.addEventListener('click', changeVibe);
+
+        // Initial setup for the quote
+        window.onload = () => {
+            quoteDisplay.textContent = 'Click "Change the Vibe" to get inspired!';
+        };
+    </script>
+
+</body>
+</html>
